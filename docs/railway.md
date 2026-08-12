@@ -46,16 +46,14 @@ liveness and never content.
 every uploaded photo and every appointment you typed in disappears the next
 time you push a commit. This is the step people skip.
 
-Service → **Variables → Volumes → New Volume**, mount path `/data`. Then set:
+Service → **Variables → Volumes → New Volume**, mount path `/data`. That is
+the whole step: the image already defaults `WALLDISPLAY_DATA_DIR=/data` and
+`WALLDISPLAY_PHOTO_DIR=/data/photos`, so nothing needs setting by hand.
 
-```
-WALLDISPLAY_DATA_DIR=/data
-WALLDISPLAY_PHOTO_DIR=/data/photos
-```
-
-Both live under the one volume because Railway allows one volume per service.
-`walldisplay.db` (your typed appointments, medication ticks) and the feed cache
-land in `/data`; photos in `/data/photos`. Directories are created on boot.
+Everything lives under the one volume because Railway allows one volume per
+service. `walldisplay.db` (your typed appointments, medication ticks) and the
+feed cache land in `/data`; photos in `/data/photos`. Directories are created
+on boot.
 
 Keep **replicas at 1**. SQLite and a volume both assume a single writer, and
 `railway.json` pins it there.
@@ -88,14 +86,17 @@ If the deploy crash-loops, read the logs — it says exactly this in plain words
 
 ### 4. The rest of the config
 
-There is no `config.yaml` on Railway. Either set individual variables:
+There is no `config.yaml` on Railway. [`.env.railway.example`](../.env.railway.example)
+in the repository root is the full variable list in a format Railway's
+**Variables → Raw Editor** accepts directly — copy it in and edit, or set
+individual variables:
 
 | Variable | Effect |
 |---|---|
 | `TZ` or `WALLDISPLAY_TIMEZONE` | e.g. `America/New_York` — set this, times are wrong otherwise |
 | `WALLDISPLAY_TOKEN` | access code (required here) |
-| `WALLDISPLAY_DATA_DIR` | database + feed cache |
-| `WALLDISPLAY_PHOTO_DIR` | uploaded photos |
+| `WALLDISPLAY_DATA_DIR` | database + feed cache (image default: `/data`) |
+| `WALLDISPLAY_PHOTO_DIR` | uploaded photos (image default: `/data/photos`) |
 | `WALLDISPLAY_DEVICE_NAME` | title on the caregiver page |
 | `WALLDISPLAY_THEME` | `light` (default) or `dark` |
 | `WALLDISPLAY_TEXT_SCALE` | e.g. `1.2` for larger type |

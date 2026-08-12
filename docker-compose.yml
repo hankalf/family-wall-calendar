@@ -19,3 +19,8 @@ services:
       - ./data:/config/data
     environment:
       TZ: America/New_York
+      # The image defaults these to /data for hosted deploys, where one volume
+      # has to hold everything. Here the bind mounts above are the persistence,
+      # so point them back at the paths those mounts actually cover.
+      WALLDISPLAY_DATA_DIR: /config/data
+      WALLDISPLAY_PHOTO_DIR: /config/photos
